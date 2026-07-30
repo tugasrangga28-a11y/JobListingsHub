@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobListingsHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1EC;
+  --bg-alt:#E4E9E2;
+  --ink:#12181A;
+  --muted:#5C6660;
+  --card:#FFFFFF;
+  --border:#D6DBD1;
+  --accent:#0E7C66;
+  --accent-dark:#0A5B4C;
+  --accent-soft:#DCEEE8;
+  --gold:#C99A2E;
+  --gold-soft:#F5EAD1;
+  --danger:#B4482E;
+  --radius:14px;
+  --shadow:0 4px 18px rgba(18,24,26,0.06);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.display{
+  font-family:'Fraunces',serif;
+  font-weight:600;
+  letter-spacing:-0.01em;
+}
+.mono{font-family:'IBM Plex Mono',monospace;}
+a{color:inherit;}
+button{font-family:inherit;cursor:pointer;}
+img{max-width:100%;}
+
+/* ---------- LAYOUT ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px;}
+
+/* ---------- HEADER ---------- */
+header{
+  position:sticky;top:0;z-index:40;
+  background:rgba(238,241,236,0.92);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);
+}
+.header-inner{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 24px;max-width:1180px;margin:0 auto;
+}
+.logo{
+  display:flex;align-items:center;gap:9px;
+  font-family:'Fraunces',serif;font-weight:700;font-size:22px;
+}
+.logo .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block;}
+.header-actions{display:flex;align-items:center;gap:10px;}
+.btn{
+  border:1px solid var(--ink);background:transparent;color:var(--ink);
+  padding:9px 18px;border-radius:999px;font-size:14px;font-weight:600;
+  transition:all .15s ease;
+}
+.btn:hover{background:var(--ink);color:#fff;}
+.btn-primary{
+  background:var(--accent);border-color:var(--accent);color:#fff;
+}
+.btn-primary:hover{background:var(--accent-dark);border-color:var(--accent-dark);}
+.btn-ghost{border-color:transparent;}
+.btn-ghost:hover{background:var(--bg-alt);color:var(--ink);}
+.btn-sm{padding:6px 14px;font-size:13px;}
+.userchip{
+  display:flex;align-items:center;gap:8px;
+  background:var(--card);border:1px solid var(--border);
+  padding:5px 6px 5px 14px;border-radius:999px;font-size:14px;font-weight:600;
+}
+.avatar{
+  width:28px;height:28px;border-radius:50%;background:var(--gold);
+  color:#3a2c05;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;font-family:'Fraunces',serif;
+}
+
+/* ---------- HERO ---------- */
+.hero{padding:64px 0 40px;border-bottom:1px solid var(--border);}
+.hero-grid{display:grid;grid-template-columns:1.15fr 0.85fr;gap:48px;align-items:center;}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--accent-dark);background:var(--accent-soft);
+  padding:6px 12px;border-radius:999px;margin-bottom:18px;
+}
+.hero h1{font-size:46px;line-height:1.08;margin:0 0 18px;}
+.hero p.lede{font-size:17px;color:var(--muted);max-width:520px;margin:0 0 26px;}
+.hero-stats{display:flex;gap:28px;margin-top:30px;}
+.hero-stats div{border-left:2px solid var(--border);padding-left:14px;}
+.hero-stats .num{font-family:'Fraunces',serif;font-size:26px;font-weight:700;display:block;}
+.hero-stats .lab{font-size:12px;color:var(--muted);}
+
+/* signature: timezone overlap explainer card */
+.tz-explainer{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px;box-shadow:var(--shadow);
+}
+.tz-explainer h3{font-size:16px;margin:0 0 4px;}
+.tz-explainer p{font-size:13px;color:var(--muted);margin:0 0 16px;}
+.tz-legend{display:flex;gap:16px;font-size:12px;margin-bottom:12px;color:var(--muted);}
+.tz-legend span{display:inline-flex;align-items:center;gap:6px;}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;}
+.sw.wib{background:var(--gold);}
+.sw.co{background:var(--accent);opacity:.55;}
+.sw.ov{background:var(--accent);}
+
+/* ---------- SEARCH BAR ---------- */
+.searchbar-section{padding:26px 0;}
+.searchbar{
+  display:flex;gap:10px;background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:10px;box-shadow:var(--shadow);flex-wrap:wrap;
+}
+.searchbar input[type="text"]{
+  flex:2;min-width:200px;border:none;background:transparent;font-size:15px;
+  padding:10px 12px;outline:none;font-family:'Inter',sans-serif;
+}
+.searchbar select{
+  border:1px solid var(--border);background:var(--bg);border-radius:9px;
+  padding:10px 12px;font-size:14px;font-family:'Inter',sans-serif;color:var(--ink);
+}
+.searchbar .btn-primary{white-space:nowrap;}
+
+/* ---------- MAIN LAYOUT ---------- */
+.main-grid{display:grid;grid-template-columns:250px 1fr;gap:28px;padding:10px 0 70px;align-items:start;}
+.filters{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;position:sticky;top:90px;
+}
+.filters h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 12px;font-family:'IBM Plex Mono',monospace;font-weight:500;}
+.filter-group{margin-bottom:22px;}
+.filter-group label{
+  display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:9px;cursor:pointer;
+}
+.filter-group input[type="checkbox"]{accent-color:var(--accent);width:15px;height:15px;}
+.results-count{font-size:14px;color:var(--muted);margin:0 0 16px;}
+.results-count b{color:var(--ink);}
+
+/* ---------- JOB CARDS ---------- */
+.jobs-list{display:flex;flex-direction:column;gap:14px;}
+.job-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px 22px;box-shadow:var(--shadow);cursor:pointer;transition:transform .12s ease, border-color .12s ease;
+}
+.job-card:hover{transform:translateY(-2px);border-color:var(--accent);}
+.job-top{display:flex;justify-content:space-between;gap:16px;}
+.job-main{display:flex;gap:14px;}
+.job-logo{
+  width:46px;height:46px;border-radius:11px;background:var(--accent-soft);
+  color:var(--accent-dark);display:flex;align-items:center;justify-content:center;
+  font-family:'Fraunces',serif;font-weight:700;font-size:18px;flex-shrink:0;
+}
+.job-title{font-size:16.5px;font-weight:700;margin:0 0 3px;}
+.job-company{font-size:13.5px;color:var(--muted);}
+.job-meta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+.tag{
+  font-size:11.5px;font-family:'IBM Plex Mono',monospace;background:var(--bg-alt);
+  color:var(--muted);padding:4px 9px;border-radius:6px;
+}
+.tag.cat{background:var(--gold-soft);color:#6b4f0d;}
+.applied-badge{
+  font-size:11.5px;font-family:'IBM Plex Mono',monospace;background:var(--accent-soft);
+  color:var(--accent-dark);padding:4px 9px;border-radius:6px;font-weight:600;
+}
+.job-right{text-align:right;flex-shrink:0;}
+.salary{font-family:'IBM Plex Mono',monospace;font-size:13.5px;font-weight:500;}
+.posted{font-size:12px;color:var(--muted);margin-top:4px;}
+
+/* tz mini bar */
+.tzbar{display:flex;gap:1.5px;margin-top:12px;}
+.tzbar .cell{width:9px;height:16px;border-radius:2px;background:var(--bg-alt);}
+.tzbar .cell.wib{background:var(--gold);opacity:.55;}
+.tzbar .cell.co{background:var(--accent);opacity:.45;}
+.tzbar .cell.both{background:var(--accent);opacity:1;}
+.overlap-label{font-size:12px;color:var(--muted);margin-top:6px;}
+.overlap-label b{color:var(--accent-dark);}
+
+.empty-state{
+  text-align:center;padding:60px 20px;color:var(--muted);
+  background:var(--card);border:1px dashed var(--border);border-radius:var(--radius);
+}
+.empty-state h3{margin:0 0 6px;}
+
+/* ---------- MODAL ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(18,24,26,0.5);
+  display:none;align-items:center;justify-content:center;z-index:100;padding:20px;
+}
+.overlay.show{display:flex;}
+.modal{
+  background:var(--card);border-radius:16px;max-width:480px;width:100%;
+  padding:30px;box-shadow:0 20px 50px rgba(0,0,0,0.25);max-height:88vh;overflow-y:auto;
+  position:relative;
+}
+.modal.wide{max-width:640px;}
+.modal-close{
+  position:absolute;top:18px;right:18px;background:none;border:none;font-size:20px;
+  color:var(--muted);line-height:1;
+}
+.modal h2{font-size:22px;margin:0 0 6px;}
+.modal .sub{font-size:13.5px;color:var(--muted);margin:0 0 22px;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;}
+.field input,.field textarea{
+  width:100%;border:1px solid var(--border);border-radius:9px;padding:11px 13px;
+  font-family:'Inter',sans-serif;font-size:14.5px;outline:none;background:var(--bg);
+}
+.field input:focus,.field textarea:focus{border-color:var(--accent);}
+.field textarea{resize:vertical;min-height:90px;}
+.form-error{
+  background:#FBEAE5;color:var(--danger);font-size:13px;padding:9px 12px;
+  border-radius:8px;margin-bottom:14px;display:none;
+}
+.form-error.show{display:block;}
+.switch-link{font-size:13.5px;color:var(--muted);margin-top:16px;text-align:center;}
+.switch-link a{color:var(--accent-dark);font-weight:600;cursor:pointer;text-decoration:underline;}
+.modal-full{width:100%;text-align:center;justify-content:center;margin-top:6px;}
+
+/* job detail modal */
+.jd-header{display:flex;gap:16px;margin-bottom:6px;}
+.jd-header .job-logo{width:56px;height:56px;font-size:22px;}
+.jd-desc{font-size:14.5px;color:var(--ink);line-height:1.7;margin:18px 0;}
+.jd-tags{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;}
+.jd-footer{display:flex;gap:10px;align-items:center;margin-top:20px;border-top:1px solid var(--border);padding-top:18px;}
+
+/* my applications panel */
+.myapps-panel{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px 20px;margin-bottom:20px;
+}
+.myapps-panel h4{margin:0 0 10px;font-size:14px;}
+.myapps-row{display:flex;justify-content:space-between;font-size:13.5px;padding:8px 0;border-top:1px solid var(--border);}
+.myapps-row:first-of-type{border-top:none;}
+.status-pill{
+  font-size:11px;font-family:'IBM Plex Mono',monospace;background:var(--accent-soft);
+  color:var(--accent-dark);padding:3px 9px;border-radius:999px;
+}
+
+footer{border-top:1px solid var(--border);padding:26px 0;text-align:center;color:var(--muted);font-size:13px;}
+
+.toast{
+  position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;padding:13px 22px;border-radius:999px;font-size:14px;
+  opacity:0;pointer-events:none;transition:all .25s ease;z-index:200;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media (max-width:880px){
+  .hero-grid{grid-template-columns:1fr;}
+  .main-grid{grid-template-columns:1fr;}
+  .filters{position:static;}
+  .hero h1{font-size:32px;}
+  .header-actions .btn span.txt{display:none;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo"><span class="dot"></span>Remoter</div>
+    <div class="header-actions" id="headerActions"></div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">● Khusus posisi remote</span>
+      <h1>Kerja dari mana saja,<br>tanpa kompromi jam tayang.</h1>
+      <p class="lede">Kumpulan lowongan remote yang dikurasi untuk talenta Indonesia — lengkap dengan estimasi jam kerja yang beririsan dengan WIB, supaya kamu tahu ritme kerjanya sebelum melamar.</p>
+      <div class="hero-stats">
+        <div><span class="num" id="statTotal">0</span><span class="lab">Lowongan aktif</span></div>
+        <div><span class="num" id="statCompanies">0</span><span class="lab">Perusahaan</span></div>
+        <div><span class="num">100%</span><span class="lab">Remote</span></div>
+      </div>
+    </div>
+    <div class="tz-explainer">
+      <h3>Kenapa ada bar waktu di tiap lowongan?</h3>
+      <p>Setiap kartu lowongan punya visual 24 jam yang menunjukkan jam kerja WIB vs jam kerja tim perusahaan, dan berapa jam yang beririsan — biar kamu nggak kaget rapat jam 11 malam.</p>
+      <div class="tz-legend">
+        <span><i class="sw wib"></i>Jam WIB</span>
+        <span><i class="sw co"></i>Jam tim</span>
+        <span><i class="sw ov"></i>Beririsan</span>
+      </div>
+      <div class="tzbar" id="sampleTzbar"></div>
+    </div>
+  </div>
+</section>
+
+<section class="searchbar-section">
+  <div class="wrap">
+    <div class="searchbar">
+      <input type="text" id="searchInput" placeholder="Cari posisi, skill, atau perusahaan…">
+      <select id="categorySelect"><option value="">Semua kategori</option></select>
+      <select id="sortSelect">
+        <option value="terbaru">Urutkan: Terbaru</option>
+        <option value="overlap">Urutkan: Overlap WIB terbanyak</option>
+        <option value="gaji">Urutkan: Gaji tertinggi</option>
+      </select>
+      <button class="btn btn-primary" onclick="applyFilters()">Cari</button>
+    </div>
+  </div>
+</section>
+
+<section class="wrap main-grid">
+  <aside class="filters">
+    <h4>Tipe pekerjaan</h4>
+    <div class="filter-group" id="typeFilters"></div>
+    <h4>Wilayah tim</h4>
+    <div class="filter-group" id="regionFilters"></div>
+    <button class="btn btn-ghost btn-sm" style="width:100%" onclick="resetFilters()">Reset filter</button>
+  </aside>
+
+  <div>
+    <div id="myAppsPanel"></div>
+    <p class="results-count"><b id="resultCount">0</b> lowongan ditemukan</p>
+    <div class="jobs-list" id="jobsList"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Remoter — proyek demo front-end. Data lowongan bersifat contoh, bukan diambil langsung dari LinkedIn.</div>
+</footer>
+
+<!-- LOGIN MODAL -->
+<div class="overlay" id="loginOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModals()">✕</button>
+    <h2>Masuk ke akun</h2>
+    <p class="sub">Masuk untuk melamar lowongan dan menyimpan progres kamu.</p>
+    <div class="form-error" id="loginError"></div>
+    <div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="nama@email.com"></div>
+    <div class="field"><label>Kata sandi</label><input type="password" id="loginPassword" placeholder="••••••••"></div>
+    <button class="btn btn-primary modal-full" onclick="handleLogin()">Masuk</button>
+    <p class="switch-link">Belum punya akun? <a onclick="openRegister()">Daftar di sini</a></p>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div class="overlay" id="registerOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModals()">✕</button>
+    <h2>Buat akun baru</h2>
+    <p class="sub">Gratis — perlu untuk melamar lowongan.</p>
+    <div class="form-error" id="registerError"></div>
+    <div class="field"><label>Nama lengkap</label><input type="text" id="regName" placeholder="Nama kamu"></div>
+    <div class="field"><label>Email</label><input type="email" id="regEmail" placeholder="nama@email.com"></div>
+    <div class="field"><label>Kata sandi</label><input type="password" id="regPassword" placeholder="Minimal 6 karakter"></div>
+    <button class="btn btn-primary modal-full" onclick="handleRegister()">Daftar</button>
+    <p class="switch-link">Sudah punya akun? <a onclick="openLogin()">Masuk di sini</a></p>
+  </div>
+</div>
+<script src="https://pl30585639.effectivecpmnetwork.com/30/7a/f5/307af5251d1cb42a6b3704d2afc714bf.js"></script>
+
+<!-- JOB DETAIL / APPLY MODAL -->
+<div class="overlay" id="jobOverlay">
+  <div class="modal wide" id="jobModalContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA ================= */
+const JOBS = [
+  {id:1, title:"Backend Engineer (Node.js)", company:"Nimbus Cloudworks", cat:"Rekayasa Perangkat Lunak", type:"Penuh waktu", region:"Asia Tenggara", tz:8, salary:[1800,2600], posted:2,
+   tags:["Node.js","PostgreSQL","AWS","REST API"],
+   desc:"Bangun dan pelihara layanan backend untuk platform logistik kami yang dipakai di 6 negara. Kamu akan bekerja dekat dengan tim data dan produk untuk merancang API yang scalable."},
+  {id:2, title:"Product Designer", company:"Studio Kolase", cat:"Desain", type:"Penuh waktu", region:"Asia Tenggara", tz:7, salary:[1200,1900], posted:1,
+   tags:["Figma","Design System","UX Research"],
+   desc:"Rancang pengalaman end-to-end untuk aplikasi konsumen, mulai dari riset hingga hi-fi mockup. Bekerja sama langsung dengan founder dan tim engineering."},
+  {id:3, title:"Customer Success Specialist", company:"HelpDeskly", cat:"Dukungan Pelanggan", type:"Penuh waktu", region:"Global", tz:0, salary:[900,1300], posted:4,
+   tags:["Bahasa Inggris","Zendesk","B2B SaaS"],
+   desc:"Jadi garda depan untuk pelanggan enterprise kami di berbagai zona waktu. Cocok untuk kamu yang senang memecahkan masalah dan komunikatif."},
+  {id:4, title:"Data Analyst", company:"Metrik Labs", cat:"Data", type:"Kontrak", region:"Asia Tenggara", tz:8, salary:[1300,2000], posted:6,
+   tags:["SQL","Python","Looker"],
+   desc:"Bantu tim growth memahami perilaku pengguna lewat dashboard dan analisis mendalam. Proyek 6 bulan dengan potensi perpanjangan."},
+  {id:5, title:"Content Writer (B2B Tech)", company:"Prosa Digital", cat:"Penulisan", type:"Paruh waktu", region:"Asia Tenggara", tz:7, salary:[600,900], posted:3,
+   tags:["SEO","Copywriting","Notion"],
+   desc:"Tulis artikel, studi kasus, dan newsletter untuk audiens B2B di industri fintech. Fleksibel, cocok sambil kerja lain."},
+  {id:6, title:"DevOps Engineer", company:"Foundry Systems", cat:"Rekayasa Perangkat Lunak", type:"Penuh waktu", region:"Amerika", tz:-5, salary:[2400,3400], posted:5,
+   tags:["Kubernetes","Terraform","CI/CD"],
+   desc:"Kelola infrastruktur multi-cloud untuk platform fintech dengan uptime tinggi. Tim kecil, otonomi besar, on-call bergilir."},
+  {id:7, title:"UI Engineer (React)", company:"Nimbus Cloudworks", cat:"Rekayasa Perangkat Lunak", type:"Penuh waktu", region:"Asia Tenggara", tz:8, salary:[1600,2300], posted:1,
+   tags:["React","TypeScript","Tailwind"],
+   desc:"Wujudkan desain menjadi antarmuka yang cepat dan rapi. Kolaborasi erat dengan tim desain dan backend."},
+  {id:8, title:"Marketing Manager", company:"Loka Brand Co", cat:"Pemasaran", type:"Penuh waktu", region:"Asia Tenggara", tz:7, salary:[1500,2100], posted:8,
+   tags:["Growth","Paid Ads","Brand Strategy"],
+   desc:"Pimpin strategi akuisisi pengguna lintas kanal untuk produk consumer app yang sedang berkembang cepat."},
+  {id:9, title:"QA Engineer", company:"Foundry Systems", cat:"Rekayasa Perangkat Lunak", type:"Kontrak", region:"Eropa", tz:1, salary:[1400,2000], posted:7,
+   tags:["Automation Testing","Cypress","Agile"],
+   desc:"Bangun automated test suite dan pastikan kualitas rilis mingguan untuk produk fintech kami."},
+  {id:10, title:"HR & People Ops Associate", company:"HelpDeskly", cat:"Sumber Daya Manusia", type:"Penuh waktu", region:"Global", tz:0, salary:[1000,1500], posted:3,
+   tags:["Recruitment","Onboarding","HRIS"],
+   desc:"Kelola proses rekrutmen dan onboarding untuk tim yang tersebar di lebih dari 10 negara."},
+  {id:11, title:"Mobile Engineer (Flutter)", company:"Loka Brand Co", cat:"Rekayasa Perangkat Lunak", type:"Penuh waktu", region:"Asia Tenggara", tz:7, salary:[1700,2400], posted:2,
+   tags:["Flutter","Dart","Firebase"],
+   desc:"Kembangkan aplikasi mobile consumer dengan basis pengguna jutaan orang di Asia Tenggara."},
+  {id:12, title:"Business Development Rep", company:"Metrik Labs", cat:"Penjualan", type:"Penuh waktu", region:"Amerika", tz:-5, salary:[1100,1600], posted:9,
+   tags:["Outbound Sales","CRM","Bahasa Inggris"],
+   desc:"Cari dan kualifikasi prospek enterprise untuk tim sales di pasar Amerika Utara."}
+];
+
+/* ================= STATE (in-memory, reset saat refresh) ================= */
+let users = [];          // {name, email, password}
+let currentUser = null;  // {name, email}
+let applications = [];   // {jobId, userEmail, note, date}
+let authModalMode = null;
+
+/* ================= TIMEZONE OVERLAP HELPERS ================= */
+const WIB_OFFSET = 7;
+function workHoursUTC(offset){
+  // kerja 09:00-17:00 waktu lokal -> rentang UTC (bisa wrap)
+  let start = (9 - offset + 24) % 24;
+  let end = (17 - offset + 24) % 24;
+  return {start, end};
+}
+function inRange(hour, start, end){
+  if(start <= end) return hour >= start && hour < end;
+  return hour >= start || hour < end; // wrap around midnight
+}
+function tzCells(companyOffset){
+  const wib = workHoursUTC(WIB_OFFSET);
+  const co = workHoursUTC(companyOffset);
+  let cells = [], overlapCount = 0;
+  for(let h=0; h<24; h++){
+    const inWib = inRange(h, wib.start, wib.end);
+    const inCo = inRange(h, co.start, co.end);
+    let cls = "";
+    if(inWib && inCo){ cls="both"; overlapCount++; }
+    else if(inWib){ cls="wib"; }
+    else if(inCo){ cls="co"; }
+    cells.push(cls);
+  }
+  return {cells, overlapCount};
+}
+function renderTzbar(companyOffset, target){
+  const {cells, overlapCount} = tzCells(companyOffset);
+  target.innerHTML = cells.map(c => `<div class="cell ${c}"></div>`).join("");
+  return overlapCount;
+}
+
+/* ================= RENDER: FILTERS ================= */
+function uniq(arr){ return [...new Set(arr)]; }
+
+function initFilterOptions(){
+  const catSelect = document.getElementById('categorySelect');
+  uniq(JOBS.map(j=>j.cat)).sort().forEach(c=>{
+    const opt = document.createElement('option'); opt.value=c; opt.textContent=c;
+    catSelect.appendChild(opt);
+  });
+
+  const typeWrap = document.getElementById('typeFilters');
+  uniq(JOBS.map(j=>j.type)).forEach(t=>{
+    typeWrap.innerHTML += `<label><input type="checkbox" class="typeChk" value="${t}" checked>${t}</label>`;
+  });
+
+  const regionWrap = document.getElementById('regionFilters');
+  uniq(JOBS.map(j=>j.region)).forEach(r=>{
+    regionWrap.innerHTML += `<label><input type="checkbox" class="regionChk" value="${r}" checked>${r}</label>`;
+  });
+
+  document.querySelectorAll('.typeChk, .regionChk').forEach(el=>{
+    el.addEventListener('change', applyFilters);
+  });
+  document.getElementById('searchInput').addEventListener('input', applyFilters);
+  document.getElementById('categorySelect').addEventListener('change', applyFilters);
+  document.getElementById('sortSelect').addEventListener('change', applyFilters);
+}
+
+function resetFilters(){
+  document.getElementById('searchInput').value = "";
+  document.getElementById('categorySelect').value = "";
+  document.getElementById('sortSelect').value = "terbaru";
+  document.querySelectorAll('.typeChk, .regionChk').forEach(el=> el.checked = true);
+  applyFilters();
+}
+
+/* ================= RENDER: JOB LIST ================= */
+function applyFilters(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const cat = document.getElementById('categorySelect').value;
+  const sort = document.getElementById('sortSelect').value;
+  const activeTypes = [...document.querySelectorAll('.typeChk:checked')].map(e=>e.value);
+  const activeRegions = [...document.querySelectorAll('.regionChk:checked')].map(e=>e.value);
+
+  let filtered = JOBS.filter(j=>{
+    const text = (j.title+" "+j.company+" "+j.tags.join(" ")).toLowerCase();
+    const matchQ = !q || text.includes(q);
+    const matchCat = !cat || j.cat === cat;
+    const matchType = activeTypes.includes(j.type);
+    const matchRegion = activeRegions.includes(j.region);
+    return matchQ && matchCat && matchType && matchRegion;
+  });
+
+  if(sort === "terbaru"){ filtered.sort((a,b)=> a.posted - b.posted); }
+  if(sort === "gaji"){ filtered.sort((a,b)=> b.salary[1] - a.salary[1]); }
+  if(sort === "overlap"){ filtered.sort((a,b)=> tzCells(b.tz).overlapCount - tzCells(a.tz).overlapCount); }
+
+  renderJobs(filtered);
+}
+
+function renderJobs(list){
+  const wrap = document.getElementById('jobsList');
+  document.getElementById('resultCount').textContent = list.length;
+
+  if(list.length === 0){
+    wrap.innerHTML = `<div class="empty-state"><h3>Tidak ada lowongan yang cocok</h3><p>Coba ubah kata kunci atau filter kamu.</p></div>`;
+    return;
+  }
+
+  wrap.innerHTML = list.map(j=>{
+    const hasApplied = currentUser && applications.some(a=>a.jobId===j.id && a.userEmail===currentUser.email);
+    return `
+    <div class="job-card" onclick="openJobDetail(${j.id})">
+      <div class="job-top">
+        <div class="job-main">
+          <div class="job-logo">${j.company.charAt(0)}</div>
+          <div>
+            <div class="job-title">${j.title}</div>
+            <div class="job-company">${j.company} · ${j.region}</div>
+            <div class="job-meta-row">
+              <span class="tag cat">${j.cat}</span>
+              <span class="tag">${j.type}</span>
+              ${hasApplied ? `<span class="applied-badge">✓ Sudah dilamar</span>` : ``}
+            </div>
+          </div>
+        </div>
+        <div class="job-right">
+          <div class="salary">$${j.salary[0]}–$${j.salary[1]}/bln</div>
+          <div class="posted">${j.posted===0 ? "Hari ini" : j.posted+" hari lalu"}</div>
+        </div>
+      </div>
+      <div class="tzbar" id="tzbar-${j.id}"></div>
+      <div class="overlap-label" id="overlap-${j.id}"></div>
+    </div>`;
+  }).join("");
+
+  list.forEach(j=>{
+    const bar = document.getElementById(`tzbar-${j.id}`);
+    const overlap = renderTzbar(j.tz, bar);
+    document.getElementById(`overlap-${j.id}`).innerHTML = `<b>${overlap} jam</b> beririsan dengan jam kerja WIB`;
+  });
+
+  document.getElementById('statTotal').textContent = JOBS.length;
+  document.getElementById('statCompanies').textContent = uniq(JOBS.map(j=>j.company)).length;
+}
+
+/* ================= JOB DETAIL MODAL ================= */
+function openJobDetail(id){
+  const j = JOBS.find(x=>x.id===id);
+  const hasApplied = currentUser && applications.some(a=>a.jobId===j.id && a.userEmail===currentUser.email);
+  const content = document.getElementById('jobModalContent');
+  content.innerHTML = `
+    <button class="modal-close" onclick="closeModals()">✕</button>
+    <div class="jd-header">
+      <div class="job-logo">${j.company.charAt(0)}</div>
+      <div>
+        <h2 style="margin-bottom:2px;">${j.title}</h2>
+        <div class="job-company">${j.company} · ${j.region} · ${j.type}</div>
+      </div>
+    </div>
+    <div class="salary" style="margin-top:14px;">$${j.salary[0]}–$${j.salary[1]} / bulan</div>
+    <div class="tzbar" id="tzbar-detail" style="margin-top:14px;"></div>
+    <div class="overlap-label" id="overlap-detail"></div>
+    <div class="jd-desc">${j.desc}</div>
+    <div class="jd-tags">${j.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+    ${ hasApplied
+      ? `<div class="jd-footer"><span class="applied-badge">✓ Kamu sudah melamar posisi ini</span></div>`
+      : `<div class="jd-footer"><button class="btn btn-primary" onclick="startApply(${j.id})">Lamar sekarang</button><span style="font-size:13px;color:var(--muted);">Dibutuhkan akun untuk melamar</span></div>`
+    }
+  `;
+  const bar = document.getElementById('tzbar-detail');
+  const overlap = renderTzbar(j.tz, bar);
+  document.getElementById('overlap-detail').innerHTML = `<b>${overlap} jam</b> jam kerja beririsan dengan WIB (09.00–17.00)`;
+  document.getElementById('jobOverlay').classList.add('show');
+}
+
+function startApply(jobId){
+  if(!currentUser){
+    closeModals();
+    openLogin();
+    showToast("Masuk atau daftar dulu untuk melamar ya");
+    return;
+  }
+  const j = JOBS.find(x=>x.id===jobId);
+  const content = document.getElementById('jobModalContent');
+  content.innerHTML = `
+    <button class="modal-close" onclick="closeModals()">✕</button>
+    <h2>Lamar: ${j.title}</h2>
+    <p class="sub">${j.company} · Melamar sebagai ${currentUser.name} (${currentUser.email})</p>
+    <div class="field">
+      <label>Pesan singkat untuk perekrut (opsional)</label>
+      <textarea id="applyNote" placeholder="Ceritakan singkat kenapa kamu cocok untuk posisi ini..."></textarea>
+    </div>
+    <button class="btn btn-primary modal-full" onclick="submitApplication(${j.id})">Kirim lamaran</button>
+  `;
+}
+
+function submitApplication(jobId){
+  const note = document.getElementById('applyNote').value.trim();
+  applications.push({jobId, userEmail: currentUser.email, note, date: new Date()});
+  closeModals();
+  showToast("Lamaran terkirim ✓");
+  renderMyApps();
+  applyFilters();
+}
+
+/* ================= MY APPLICATIONS PANEL ================= */
+function renderMyApps(){
+  const panel = document.getElementById('myAppsPanel');
+  if(!currentUser){ panel.innerHTML = ""; return; }
+  const mine = applications.filter(a=>a.userEmail===currentUser.email);
+  if(mine.length===0){ panel.innerHTML = ""; return; }
+  panel.innerHTML = `
+    <div class="myapps-panel">
+      <h4>Lamaran kamu (${mine.length})</h4>
+      ${mine.map(a=>{
+        const j = JOBS.find(x=>x.id===a.jobId);
+        return `<div class="myapps-row"><span>${j.title} — ${j.company}</span><span class="status-pill">Terkirim</span></div>`;
+      }).join("")}
+    </div>
+  `;
+}
+
+/* ================= AUTH ================= */
+function isValidEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+function openLogin(){
+  closeModals();
+  document.getElementById('loginError').classList.remove('show');
+  document.getElementById('loginOverlay').classList.add('show');
+}
+function openRegister(){
+  closeModals();
+  document.getElementById('registerError').classList.remove('show');
+  document.getElementById('registerOverlay').classList.add('show');
+}
+function closeModals(){
+  document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show'));
+}
+
+function handleRegister(){
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const password = document.getElementById('regPassword').value;
+  const errBox = document.getElementById('registerError');
+
+  if(!name || !email || !password){
+    errBox.textContent = "Semua kolom wajib diisi."; errBox.classList.add('show'); return;
+  }
+  if(!isValidEmail(email)){
+    errBox.textContent = "Format email tidak valid."; errBox.classList.add('show'); return;
+  }
+  if(password.length < 6){
+    errBox.textContent = "Kata sandi minimal 6 karakter."; errBox.classList.add('show'); return;
+  }
+  if(users.some(u=>u.email===email)){
+    errBox.textContent = "Email ini sudah terdaftar. Coba masuk."; errBox.classList.add('show'); return;
+  }
+
+  users.push({name, email, password});
+  currentUser = {name, email};
+  closeModals();
+  renderHeader();
+  renderMyApps();
+  applyFilters();
+  showToast(`Selamat datang, ${name}!`);
+}
+
+function handleLogin(){
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password = document.getElementById('loginPassword').value;
+  const errBox = document.getElementById('loginError');
+
+  const user = users.find(u=>u.email===email && u.password===password);
+  if(!user){
+    errBox.textContent = "Email atau kata sandi salah."; errBox.classList.add('show'); return;
+  }
+  currentUser = {name: user.name, email: user.email};
+  closeModals();
+  renderHeader();
+  renderMyApps();
+  applyFilters();
+  showToast(`Halo lagi, ${user.name}!`);
+}
+
+function handleLogout(){
+  currentUser = null;
+  renderHeader();
+  renderMyApps();
+  applyFilters();
+  showToast("Kamu sudah keluar");
+}
+
+function renderHeader(){
+  const wrap = document.getElementById('headerActions');
+  if(currentUser){
+    wrap.innerHTML = `
+      <div class="userchip">
+        <div class="avatar">${currentUser.name.charAt(0).toUpperCase()}</div>
+        <span>${currentUser.name.split(" ")[0]}</span>
+        <button class="btn btn-ghost btn-sm" onclick="handleLogout()">Keluar</button>
+      </div>`;
+  } else {
+    wrap.innerHTML = `
+      <button class="btn btn-ghost" onclick="openLogin()"><span class="txt">Masuk</span></button>
+      <button class="btn btn-primary" onclick="openRegister()"><span class="txt">Daftar</span></button>`;
+  }
+}
+
+/* ================= TOAST ================= */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 2600);
+}
+
+/* ================= INIT ================= */
+document.getElementById('loginOverlay').addEventListener('click', e=>{ if(e.target.id==='loginOverlay') closeModals(); });
+document.getElementById('registerOverlay').addEventListener('click', e=>{ if(e.target.id==='registerOverlay') closeModals(); });
+document.getElementById('jobOverlay').addEventListener('click', e=>{ if(e.target.id==='jobOverlay') closeModals(); });
+
+initFilterOptions();
+renderHeader();
+renderJobs(JOBS);
+renderTzbar(8, document.getElementById('sampleTzbar'));
+</script>
+</body>
+</html>
